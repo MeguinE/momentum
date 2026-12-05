@@ -5,6 +5,7 @@ import type { Habit } from '../../lib/types';
 import { $habitData, $saveError, addHabit, archiveHabit, deleteHabit, updateHabit, type NewHabitInput } from '../../lib/stores/habitsStore';
 import HabitForm from './HabitForm';
 import HabitIcon from './HabitIcon';
+import { describeReminder, isReminder } from '../../lib/reminders';
 
 export default function HabitList() {
   const data = useStore($habitData);
@@ -28,7 +29,7 @@ export default function HabitList() {
   function card(habit:Habit) {
     const editing = typeof mode==='object' && mode.editing===habit.id;
     return <li key={habit.id} className={`glass habit-manager-card ${editing?'is-editing':''}`}>
-      <div className="habit-manager-header"><div className="habit-info"><HabitIcon habit={habit}/><div><p className="font-medium">{habit.name}</p><p className="habit-meta">{habit.unit==='boolean'?'Un paso al día':`Meta diaria: ${habit.dailyGoal ?? 1} ${habit.unitLabel ?? ''}`}</p>{habit.why && <p className="habit-motivation">{habit.why}</p>}</div></div>
+      <div className="habit-manager-header"><div className="habit-info"><HabitIcon habit={habit}/><div><p className="font-medium">{habit.name}</p><p className="habit-meta">{habit.unit==='boolean'?'Un paso al día':`Meta diaria: ${habit.dailyGoal ?? 1} ${habit.unitLabel ?? ''}`}</p>{isReminder(habit.reminder) && <p className="habit-reminder">Aviso: {describeReminder(habit.reminder)}</p>}{habit.why && <p className="habit-motivation">{habit.why}</p>}</div></div>
       <div className="habit-actions">
         <button type="button" onClick={event=>{trigger.current=event.currentTarget;edit(habit);}} aria-label={`Editar ${habit.name}`} aria-expanded={editing} className="edit-action"><Pencil size={15}/> Editar</button>
         <button type="button" aria-label={`${habit.archived?'Reactivar':'Archivar'} ${habit.name}`} title={habit.archived?'Reactivar':'Archivar'} onClick={()=>{habit.archived?updateHabit(habit.id,{archived:false}):archiveHabit(habit.id);setMode('hidden');}}>{habit.archived?<RotateCcw size={16}/>:<Archive size={16}/>}<span>{habit.archived?'Reactivar':'Archivar'}</span></button>

@@ -1,13 +1,20 @@
 import HabitIcon, { habitIcons } from './HabitIcon';
-import { Save, X } from 'lucide-react';
+import { Save, X, BellRing } from 'lucide-react';
 import { useId, useState, useEffect, useRef, type SubmitEvent } from "react";
-import type { HabitUnit } from "../../lib/types";
+import type { HabitReminder, HabitUnit } from "../../lib/types";
+import { describeReminder } from "../../lib/reminders";
 import type { NewHabitInput } from "../../lib/stores/habitsStore";
 
 const COLOR_OPTIONS: { value: string; label: string }[] = [
   { value: "progress", label: "Progreso (bosque)" },
   { value: "success", label: "Cumplido (verde)" },
   { value: "achievement", label: "Logro (ámbar)" },
+];
+
+const REPEAT_OPTIONS: { value: HabitReminder["repeat"]; label: string }[] = [
+  { value: "daily", label: "Todos los días" },
+  { value: "weekdays", label: "Lunes a viernes" },
+  { value: "monthly", label: "Cada mes" },
 ];
 
 const UNIT_OPTIONS: { value: HabitUnit; label: string; helpText: string }[] = [
@@ -53,6 +60,13 @@ export default function HabitForm({ initialValue, onSubmit, onCancel }: HabitFor
   const [color, setColor] = useState(initialValue?.color ?? "progress");
   const [why, setWhy] = useState(initialValue?.why ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
+  const [remind, setRemind] = useState(!!initialValue?.reminder);
+  const [time, setTime] = useState(initialValue?.reminder?.time ?? "18:00");
+  const [repeat, setRepeat] = useState<HabitReminder["repeat"]>(initialValue?.reminder?.repeat ?? "daily");
+  const [dayOfMonth, setDayOfMonth] = useState(String(initialValue?.reminder?.dayOfMonth ?? 30));
+  const [reminderError, setReminderError] = useState<string | null>(null);
+  const timeInput = useRef<HTMLInputElement>(null);
+  const dayInput = useRef<HTMLInputElement>(null);
 
   const nameId = useId();
   const unitId = useId();
@@ -60,6 +74,9 @@ export default function HabitForm({ initialValue, onSubmit, onCancel }: HabitFor
   const dailyGoalId = useId();
   const colorId = useId();
   const whyId = useId();
+  const remindId = useId();
+  const timeId = useId();
+  const dayId = useId();
 
   const needsQuantity = unit !== "boolean";
 
@@ -77,6 +94,21 @@ export default function HabitForm({ initialValue, onSubmit, onCancel }: HabitFor
       goalInput.current?.focus();
       return;
     }
+    let reminder: HabitReminder | undefined;
+    if (remind) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+        setReminderError("Elige la hora del aviso.");
+        timeInput.current?.focus();
+        return;
+      }
+      const day = Number(dayOfMonth);
+      if (repeat === "monthly" && (!Number.isInteger(day) || day < 1 || day > 31)) {
+        setReminderError("El día del mes va del 1 al 31.");
+        dayInput.current?.focus();
+        return;
+      }
+      reminder = repeat === "monthly" ? { time, repeat, dayOfMonth: day } : { time, repeat };
+    }
     const value: NewHabitInput = {
       name: name.trim(),
       unit,
@@ -85,6 +117,7 @@ export default function HabitForm({ initialValue, onSubmit, onCancel }: HabitFor
       why: why.trim() || undefined,
       unitLabel: needsQuantity ? unitLabel.trim() || (unit === 'duration' ? 'minutos' : undefined) : undefined,
       dailyGoal: needsQuantity && dailyGoal !== '' ? Number(dailyGoal) : undefined,
+      reminder,
     };
 
     onSubmit(value);
@@ -178,6 +211,38 @@ export default function HabitForm({ initialValue, onSubmit, onCancel }: HabitFor
       )}
 
       <p id={`${dailyGoalId}-help`} role={goalError ? "alert" : undefined} className="form-hint">{goalError || (needsQuantity ? "Si dejas la meta vacía, se considera 1 al día." : "")}</p>
+      <fieldset className="reminder-field" aria-describedby={`${remindId}-hint`}>
+        <legend className="sr-only">Recordatorio</legend>
+        <label htmlFor={remindId} className="reminder-toggle">
+          <BellRing size={18} aria-hidden="true" />
+          <span><strong>Avisarme a una hora</strong><small id={`${remindId}-hint`}>{remind ? describeReminder({ time, repeat, dayOfMonth: Number(dayOfMonth) || 1 }) : "Tu calendario te avisa aunque Momentum esté cerrado."}</small></span>
+          <input id={remindId} type="checkbox" role="switch" checked={remind} onChange={(event) => { setRemind(event.target.checked); setReminderError(null); }} />
+        </label>
+        {remind && (
+          <div className="reminder-options">
+            <div>
+              <label htmlFor={timeId} className="block text-sm font-medium">Hora</label>
+              <input ref={timeInput} id={timeId} type="time" value={time} onChange={(event) => { setTime(event.target.value); setReminderError(null); }} />
+            </div>
+            <div role="radiogroup" aria-label="Repetir" className="reminder-repeat">
+              {REPEAT_OPTIONS.map((option) => (
+                <label key={option.value} className={repeat === option.value ? "is-selected" : undefined}>
+                  <input type="radio" name={`${remindId}-repeat`} value={option.value} checked={repeat === option.value} onChange={() => { setRepeat(option.value); setReminderError(null); }} />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            {repeat === "monthly" && (
+              <div>
+                <label htmlFor={dayId} className="block text-sm font-medium">Día del mes</label>
+                <input ref={dayInput} id={dayId} type="number" inputMode="numeric" min={1} max={31} value={dayOfMonth} aria-describedby={`${dayId}-help`} onChange={(event) => { setDayOfMonth(event.target.value); setReminderError(null); }} />
+                <p id={`${dayId}-help`} className="form-hint">En meses más cortos te avisa el último día.</p>
+              </div>
+            )}
+            {reminderError && <p role="alert" className="form-hint">{reminderError}</p>}
+          </div>
+        )}
+      </fieldset>
       <details className="habit-personalization"><summary>Personalizar icono, color y motivación</summary><div className="space-y-4">
       <fieldset className="icon-picker"><legend>Icono del hábito</legend><div><button type="button" aria-pressed={icon===''} onClick={()=>setIcon('')}>Auto</button>{habitIcons.map(option=><button key={option.id} type="button" aria-label={`Icono: ${option.label}`} title={option.label} aria-pressed={icon===option.id} onClick={()=>setIcon(option.id)}><option.icon size={20}/></button>)}</div></fieldset>
       <div>

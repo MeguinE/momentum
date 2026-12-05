@@ -5,6 +5,15 @@
 
 export type HabitUnit = "boolean" | "count" | "duration";
 
+/** Aviso a hora fija. Ver src/lib/reminders.ts y docs/vision.md. */
+export interface HabitReminder {
+  /** Hora local en formato HH:MM (24 h). */
+  time: string;
+  repeat: "daily" | "weekdays" | "monthly";
+  /** Solo para "monthly". Si el mes es más corto, se usa su último día. */
+  dayOfMonth?: number;
+}
+
 export interface Habit {
   id: string;
   name: string;
@@ -22,6 +31,8 @@ export interface Habit {
   /** Fecha ISO de creación. */
   createdAt: string;
   archived: boolean;
+  /** Recordatorio opcional a hora fija. */
+  reminder?: HabitReminder;
 }
 
 export interface HabitLog {
