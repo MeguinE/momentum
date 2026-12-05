@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 .env.*
 !.env.example
+
+# Estado temporal de la entrevista SDD
+.sdd/
