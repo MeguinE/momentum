@@ -35,4 +35,21 @@ describe('three-way cloud merge',()=>{
     const remote={...seed,learning:{english:{habitId:'a',completed:['practice'],notes:{intro:'remote'}}}};
     expect(mergeProgress(seed,local,remote).conflicts).toContain('learning:english');
   });
+  it('keeps savings goals and combines deposits made on two devices', () => {
+    const goal = { id:'g', name:'Switch 2', target:1_399_900, createdAt:'2026-12-01T00:00:00Z' };
+    const seed = { ...base, savings:{ goals:[goal], deposits:[] } };
+    const local = { ...seed, savings:{ goals:[goal], deposits:[{ id:'d1', goalId:'g', date:'2026-12-04', amount:250_000 }] } };
+    const remote = { ...seed, savings:{ goals:[goal], deposits:[{ id:'d2', goalId:'g', date:'2026-12-05', amount:100_000 }] } };
+    const merged = mergeProgress(seed, local, remote);
+    expect(merged.conflicts).toEqual([]);
+    expect(merged.data.savings?.goals).toEqual([goal]);
+    expect(merged.data.savings?.deposits.map(d => d.id).sort()).toEqual(['d1','d2']);
+  });
+  it('drops deposits of a deleted goal and leaves no savings when there were none', () => {
+    const goal = { id:'g', name:'Switch 2', target:1_399_900, createdAt:'2026-12-01T00:00:00Z' };
+    const seed = { ...base, savings:{ goals:[goal], deposits:[{ id:'d1', goalId:'g', date:'2026-12-04', amount:250_000 }] } };
+    const local = { ...seed, savings:{ goals:[], deposits:[] } };
+    expect(mergeProgress(seed, local, seed).data.savings).toBeUndefined();
+    expect(mergeProgress(base, base, base).data.savings).toBeUndefined();
+  });
 });

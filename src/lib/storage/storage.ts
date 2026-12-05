@@ -10,6 +10,7 @@
  */
 
 import type { Habit, HabitLog } from "../types";
+import { isSavings, type SavingsData } from "../savings";
 
 export const STORAGE_KEY = "habit-tracker:data";
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -17,6 +18,8 @@ export const CURRENT_SCHEMA_VERSION = 1;
 export interface HabitTrackerData {
   wellnessInitialized?: boolean;
   learning?: Record<string, import("../learning").LearningProgress>;
+  /** Metas de ahorro y aportes. Ver src/lib/savings.ts. */
+  savings?: SavingsData;
   version: number;
   habits: Habit[];
   logs: HabitLog[];
@@ -38,6 +41,7 @@ export function isHabitTrackerData(value: unknown): value is HabitTrackerData {
     (candidate.wellnessInitialized === undefined || typeof candidate.wellnessInitialized === "boolean") &&
     Array.isArray(candidate.habits) &&
     Array.isArray(candidate.logs) &&
+    (candidate.savings === undefined || isSavings(candidate.savings)) &&
     (candidate.learning === undefined || (
       typeof candidate.learning === "object" && candidate.learning !== null && !Array.isArray(candidate.learning) &&
       Object.values(candidate.learning).every((entry) => entry && typeof entry === "object" && typeof entry.habitId === "string" && Array.isArray(entry.completed) && entry.completed.every((id: unknown) => typeof id === "string") &&

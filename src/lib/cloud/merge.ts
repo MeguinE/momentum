@@ -1,4 +1,5 @@
 import { createEmptyData, type HabitTrackerData } from '../storage/storage';
+import type { SavingsDeposit, SavingsGoal } from '../savings';
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);
@@ -12,6 +13,8 @@ function records(data: HabitTrackerData): Records {
   for (const habit of data.habits) result['habit:' + habit.id] = habit;
   for (const log of data.logs) result['log:' + log.habitId + ':' + log.date] = log;
   for (const [id, progress] of Object.entries(data.learning ?? {})) result['learning:' + id] = progress;
+  for (const goal of data.savings?.goals ?? []) result['goal:' + goal.id] = goal;
+  for (const deposit of data.savings?.deposits ?? []) result['deposit:' + deposit.id] = deposit;
   return result;
 }
 /** Three-way merge: deletions are changes too. Same-record conflicts require a choice. */
@@ -41,6 +44,10 @@ export function mergeProgress(base: HabitTrackerData, local: HabitTrackerData, r
   const ids = new Set(data.habits.map(h => h.id));
   data.logs = Object.entries(out).filter(([k,v]) => k.startsWith('log:') && v !== undefined).map(([,v]) => v as HabitTrackerData['logs'][number]).filter(log => ids.has(log.habitId));
   const learning = Object.entries(out).filter(([k,v]) => k.startsWith('learning:') && v !== undefined);
+  const goals = Object.entries(out).filter(([k,v]) => k.startsWith('goal:') && v !== undefined).map(([,v]) => v as SavingsGoal);
+  const goalIds = new Set(goals.map(g => g.id));
+  const deposits = Object.entries(out).filter(([k,v]) => k.startsWith('deposit:') && v !== undefined).map(([,v]) => v as SavingsDeposit).filter(d => goalIds.has(d.goalId));
+  if (goals.length) data.savings = { goals, deposits };
   if (learning.length) data.learning = Object.fromEntries(learning.map(([k,v]) => [k.slice(9),v])) as HabitTrackerData['learning'];
   return { data, conflicts: [...new Set(conflicts)] };
 }

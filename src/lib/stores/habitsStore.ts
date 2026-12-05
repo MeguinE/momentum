@@ -2,6 +2,7 @@ import { learningPaths, lessonKey, requiredSteps, canCompleteLesson } from "../l
 import { atom } from "nanostores";
 import { createEmptyData, loadData, saveData, type HabitTrackerData } from "../storage/storage";
 import type { Habit } from "../types";
+import type { SavingsData, SavingsDeposit, SavingsGoal } from "../savings";
 
 /**
  * Store de nanostores con todos los hábitos y registros, compartido entre
@@ -116,4 +117,31 @@ export function saveLearningNote(pathId: string, lessonId: string, note: string)
   if (!progress || !lesson) return;
   const completed = note.trim().length < 30 ? progress.completed.filter(id => id !== lessonKey(lesson, 'checkpoint')) : progress.completed;
   persist({ ...data, learning: { ...data.learning, [pathId]: { ...progress, completed, notes: { ...progress.notes, [lessonId]: note.slice(0, 12000) } } } });
+}
+
+// ── Ahorro ──────────────────────────────────────────────────────────────
+function savingsOf(data: HabitTrackerData): SavingsData { return data.savings ?? { goals: [], deposits: [] }; }
+
+export function createSavingsGoal(input: { name: string; target: number; monthly?: number }): SavingsGoal {
+  const goal: SavingsGoal = { id: crypto.randomUUID(), name: input.name.trim(), target: input.target, monthly: input.monthly, createdAt: new Date().toISOString() };
+  const data = $habitData.get(); const savings = savingsOf(data);
+  persist({ ...data, savings: { ...savings, goals: [...savings.goals, goal] } });
+  return goal;
+}
+
+export function updateSavingsGoal(id: string, patch: Partial<Pick<SavingsGoal, "name" | "target" | "monthly" | "closedAt">>): void {
+  const data = $habitData.get(); const savings = savingsOf(data);
+  persist({ ...data, savings: { ...savings, goals: savings.goals.map(g => g.id === id ? { ...g, ...patch } : g) } });
+}
+
+export function addSavingsDeposit(goalId: string, amount: number, date: string): SavingsDeposit {
+  const deposit: SavingsDeposit = { id: crypto.randomUUID(), goalId, amount, date };
+  const data = $habitData.get(); const savings = savingsOf(data);
+  persist({ ...data, savings: { ...savings, deposits: [...savings.deposits, deposit] } });
+  return deposit;
+}
+
+export function removeSavingsDeposit(id: string): void {
+  const data = $habitData.get(); const savings = savingsOf(data);
+  persist({ ...data, savings: { ...savings, deposits: savings.deposits.filter(d => d.id !== id) } });
 }

@@ -3,13 +3,14 @@ import ProfileLink from '../components/cloud/ProfileLink';
 import CloudStatus from '../components/cloud/CloudStatus';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import LearningInit from '../components/learning/LearningInit';
-import { LayoutDashboard, ListChecks, CalendarDays, ChartNoAxesCombined, Settings2, Route, Sprout, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, ListChecks, CalendarDays, ChartNoAxesCombined, Settings2, Route, Sprout, ArrowUpRight, PiggyBank } from 'lucide-react';
 import '../styles/global.css';
 interface Props { title: string }
 const { title } = Astro.props;
 const items = [
   { href: '/', label: 'Mi día', icon: LayoutDashboard },
   { href: '/habits', label: 'Mis hábitos', icon: ListChecks },
+  { href: '/savings', label: 'Ahorro', icon: PiggyBank },
   { href: '/learning', label: 'Aprendizaje', icon: Route },
   { href: '/calendar', label: 'Calendario', icon: CalendarDays },
   { href: '/stats', label: 'Estadísticas', icon: ChartNoAxesCombined },
