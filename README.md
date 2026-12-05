@@ -4,8 +4,8 @@
 
 **Pequeños pasos. Grandes cambios.**
 
-Un espacio personal para construir hábitos, aprender inglés, japonés y Java,
-y continuar con el mismo progreso desde tu celular y tu laptop.
+Una app personal para cumplir objetivos con hábitos pequeños y avisos a la hora justa,
+con el mismo progreso en tu celular y tu laptop.
 
 [Usar Momentum](https://momentum-blond-tau.vercel.app) · [Mi perfil](https://momentum-blond-tau.vercel.app/profile)
 
@@ -16,17 +16,32 @@ y continuar con el mismo progreso desde tu celular y tu laptop.
 
 </div>
 
+## Para qué existe
+
+Las apps de hábitos suelen abandonarse a la semana, y el motivo más común no es la falta de funciones: es **olvidarse**. Momentum se apoya en recordatorios a hora fija y en registrar con un solo toque. La visión completa, con los objetivos actuales y lo que queda fuera, está en [docs/vision.md](./docs/vision.md).
+
 ## Qué incluye
 
 - **Mi día:** hábitos visibles, progreso diario, registro rápido, corrección del total y deshacer el último cambio.
 - **Hábitos personalizados:** marcar como hecho, contar cantidades o registrar minutos. Metas, iconos, colores y motivación editables.
-- **Aprendizaje guiado:** rutas de inglés, japonés y Java con explicaciones, materiales, prácticas, repasos y evidencia. Temario desplegable y acceso al siguiente paso pendiente.
+- **Recordatorios:** cada hábito puede avisar a una hora, todos los días, de lunes a viernes o un día del mes. Los avisos se exportan a tu calendario, que suena aunque Momentum esté cerrado.
+- **Meta de ahorro:** una meta a la vez, con lo que llevas, lo que falta y cuántos meses te quedan. El aporte mensual se registra en un toque y se puede deshacer.
+- **Ruta de Java y Spring Boot:** 11 módulos de 30 minutos para entender un backend real y programarlo sin IA, con material oficial, prácticas, repasos y evidencia.
 - **Bienestar:** hábitos iniciales de higiene personal, cepillado y movimiento, con metas ajustables.
 - **Calendario y estadísticas:** historial, rachas, cumplimiento y mapa de actividad.
 - **Mi perfil:** identidad de la cuenta, resumen del progreso, carga y sincronización, cierre de sesión y respaldos.
 - **Diseño adaptable:** móvil y escritorio, modo claro/oscuro y respeto a la preferencia de movimiento reducido.
 
-Completar módulos documenta tu autoevaluación; no certifica un nivel ni suma minutos automáticamente a los hábitos.
+Las rutas de inglés y japonés salieron de la app; su avance y su historial se conservan en tus datos y respaldos. Completar módulos documenta tu autoevaluación; no certifica un nivel ni suma minutos automáticamente a los hábitos.
+
+## Activar los recordatorios
+
+1. En **Mis hábitos**, edita un hábito y activa **Avisarme a una hora**.
+2. Arriba de la lista, toca **Agregar a mi calendario**. Se descarga `momentum-recordatorios.ics`.
+3. Impórtalo una vez en Google Calendar desde la laptop: *Configuración › Importar y exportar*. Se sincroniza solo con el celular.
+4. Si cambias un aviso, vuelve a descargarlo e impórtalo.
+
+Momentum es una app estática y no tiene servidor de notificaciones. Por eso los avisos los da tu calendario. Un aviso mensual del día 30 suena el último día en meses más cortos.
 
 ## Vincular celular y laptop
 
@@ -43,7 +58,7 @@ Sin iniciar sesión puedes seguir usando la app en modo local. Entrar en una cue
 ## Datos y privacidad
 
 - **Sin sesión:** el progreso se guarda en el navegador.
-- **Con sesión:** hábitos, registros y notas/marcas de aprendizaje se guardan en tu cuenta de Supabase, con una copia local para cambios pendientes.
+- **Con sesión:** hábitos, recordatorios, registros, ahorro y notas/marcas de aprendizaje se guardan en tu cuenta de Supabase, con una copia local para cambios pendientes.
 - Las lecturas están protegidas por **Row Level Security**. Las escrituras verifican la identidad autenticada y una revisión atómica.
 - Los cambios independientes se combinan. Si dos dispositivos cambian el mismo registro de forma incompatible, se solicita elegir una versión y se conservan copias de ambas.
 - Una pestaña por cuenta y navegador puede editar a la vez. Celular y laptop sí pueden usarse simultáneamente.
@@ -100,6 +115,7 @@ El correo de acceso depende de Supabase. Su servicio predeterminado tiene restri
 
 Astro + React + TypeScript, Tailwind CSS, nanostores, date-fns, Recharts, Lucide y Supabase. Pruebas con Vitest, React Testing Library y PostgreSQL local mediante PGlite.
 
+- [Visión del producto](./docs/vision.md)
 - [Configuración y funcionamiento de Supabase](./docs/supabase.md)
 - [Diseño del sistema](./docs/design.md)
 
