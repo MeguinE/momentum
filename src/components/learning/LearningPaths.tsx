@@ -7,7 +7,7 @@ import { $habitData, $saveError, toggleLearningTask, updateHabit, addHabit, repl
 
 export default function LearningPaths({ compact = false }: { compact?: boolean }) {
   const data = useStore($habitData);
-  const [selected, setSelected] = useState('english');
+  const [selected, setSelected] = useState(learningPaths[0].id);
   const path = learningPaths.find(p => p.id === selected)!;
   useEffect(() => {
     if (compact) return;
@@ -17,13 +17,13 @@ export default function LearningPaths({ compact = false }: { compact?: boolean }
   }, [compact]);
   function select(id: string) { setSelected(id); const url = new URL(location.href); url.searchParams.set('path', id); history.replaceState(null, '', url); }
   return <div>
-    <div className={compact ? "path-grid" : "path-switcher"}>{learningPaths.map(p => {
+    {(compact || learningPaths.length > 1) && <div className={compact ? "path-grid" : "path-switcher"}>{learningPaths.map(p => {
       const summary = pathSummary(p, data.learning?.[p.id]);
       const habit = data.habits.find(h => h.id === data.learning?.[p.id]?.habitId);
       const goal = !habit || habit.archived ? 'Hábito pausado' : habit.unit === 'boolean' ? 'Meta diaria: completar' : `${habit.dailyGoal ?? 1} ${habit.unitLabel ?? 'unidades'} / día`;
       const content = <><div className="path-card-top"><span className={`path-symbol ${p.id}`}>{p.symbol}</span><ArrowUpRight size={19}/></div><p className="eyebrow">{p.level}</p><h3>{p.title}</h3><p className="muted">{p.subtitle}</p><div className="path-progress"><span>Plan documentado · {summary.complete}/{summary.total}</span><b>{summary.percent}%</b></div><div className="progress-track"><span style={{width:`${summary.percent}%`}}/></div><div className="path-footer"><span><BookOpen size={14}/> {p.stages.length} módulos</span><span><Clock3 size={14}/> {goal}</span></div></>;
       return compact ? <a key={p.id} className={`path-card ${p.id}`} href={`/learning?path=${p.id}`}>{content}</a> : <button key={p.id} className={`path-choice ${selected === p.id ? 'selected' : ''}`} aria-pressed={selected === p.id} onClick={() => select(p.id)}><span className={`path-symbol ${p.id}`}>{p.symbol}</span><span><small>{p.level}</small><strong>{p.title}</strong><small>{summary.complete}/{summary.total} módulos documentados</small></span></button>;
-    })}</div>
+    })}</div>}
     {!compact && <StudyPlan key={path.id} path={path}/>}
   </div>;
 }

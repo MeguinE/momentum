@@ -1,9 +1,8 @@
 import type { HabitTrackerData } from './storage/storage';
 import type { LearningPath, Lesson } from './curriculum/types';
-import { english } from './curriculum/english';
-import { japanese } from './curriculum/japanese';
 import { java } from './curriculum/java';
-export const learningPaths: LearningPath[] = [english, japanese, java];
+/** Rutas activas. Inglés y japonés salieron (docs/vision.md); su avance se conserva. */
+export const learningPaths: LearningPath[] = [java];
 export function lessonKey(lesson: Lesson, step: string): string { return `v2:${lesson.id}:${step}`; }
 export function requiredSteps(lesson: Lesson): string[] {
   return ['material', 'practice', 'recall', ...lesson.criteria.map((_, i) => `criterion-${i}`)].map(step => lessonKey(lesson, step));
@@ -24,6 +23,8 @@ export interface LearningProgress {
   completed: string[];
   /** Written evidence is self-reported, never automatically graded. */
   notes?: Record<string, string>;
+  /** Fecha en que su ruta salió de la app. El avance y el hábito se conservan. */
+  retiredAt?: string;
 }
 export function initializeLearning(data: HabitTrackerData): HabitTrackerData {
   if (data.learning) return data;
@@ -37,4 +38,23 @@ export function initializeLearning(data: HabitTrackerData): HabitTrackerData {
     learning[path.id] = { habitId: id, completed: [] };
   }
   return { ...data, habits, learning };
+}
+
+/**
+ * Archiva, una sola vez, el hábito de una ruta que ya no existe. No borra
+ * nada: el avance, las notas y el historial siguen en los datos y en los
+ * respaldos. Si la persona reactiva el hábito después, se respeta.
+ */
+export function retireRemovedPaths(data: HabitTrackerData, now: Date = new Date()): HabitTrackerData {
+  if (!data.learning) return data;
+  const active = new Set(learningPaths.map(p => p.id));
+  const retiring = Object.entries(data.learning).filter(([id, p]) => !active.has(id) && !p.retiredAt);
+  if (!retiring.length) return data;
+  const habitIds = new Set(retiring.map(([, p]) => p.habitId));
+  const retiredAt = now.toISOString();
+  return {
+    ...data,
+    habits: data.habits.map(h => habitIds.has(h.id) && !h.archived ? { ...h, archived: true } : h),
+    learning: { ...data.learning, ...Object.fromEntries(retiring.map(([id, p]) => [id, { ...p, retiredAt }])) },
+  };
 }

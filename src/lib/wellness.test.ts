@@ -8,8 +8,8 @@ describe('wellness defaults', () => {
     const original = initializeLearning(createEmptyData());
     original.logs.push({habitId:original.habits[0].id,date:'2026-10-25',value:5});
     const next = initializeWellness(original);
-    expect(next.habits).toHaveLength(6);
-    expect(next.habits.slice(0,3)).toEqual(original.habits);
+    expect(next.habits).toHaveLength(original.habits.length + 3);
+    expect(next.habits.slice(0,original.habits.length)).toEqual(original.habits);
     expect(next.logs).toEqual(original.logs);
     expect(next.learning).toEqual(original.learning);
     expect(initializeWellness(next)).toBe(next);
